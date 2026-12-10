@@ -3,6 +3,8 @@
 > Standard speech and audio processing filters from ITU-T Recommendation G.191
 > (Software Tool Library), implemented in a high-performance Rust core with Python bindings and CLI.
 
+<!-- BANNER: 21:9 hero image, centered, width=100% -->
+
 <!-- markdownlint-disable MD033 -->
 <p align="center">
   <a href="#installation"><img alt="Python 3.13, 3.14, 3.14t" src="https://img.shields.io/badge/python-3.13%20%7C%203.14%20%7C%203.14t-3776ab?logo=python&logoColor=white"></a>
@@ -12,6 +14,49 @@
   <a href="https://github.com/jr2804/g191-filter/actions"><img alt="CI" src="https://github.com/jr2804/g191-filter/actions/workflows/ci.yml/badge.svg"></a>
 </p>
 <!-- markdownlint-enable MD033 -->
+
+---
+
+## What problem does this solve?
+
+Speech-codec and telecom labs have to reproduce the same ITU-T G.191
+reference filters — IRS handset curves, the 48 kHz low-pass suite,
+rate-conversion kernels, and weighting/measurement filters — in every
+language and test harness. That invites drift: small coefficient or
+rounding differences quietly change measurements.
+
+This package provides the G.191 filter set once: **39 filters** in a Rust
+core with Python bindings and a CLI, usable at arbitrary sampling rates.
+The 48 kHz low-pass suite's measured attenuation at its intended band
+edges is −8.8 to −19.1 dB (see
+[specifications](https://jr2804.github.io/g191-filter/reference/filters/#specifications)).
+
+## Contents
+
+- [What problem does this solve?](#what-problem-does-this-solve)
+- [Quick demo](#quick-demo)
+- [Overview](#overview)
+- [Installation](#installation)
+- [Quick usage](#quick-usage)
+- [Filter families](#filter-families)
+- [Scope & limitations](#scope--limitations)
+- [Documentation & development](#documentation--development)
+- [License](#license)
+
+## Quick demo
+
+Run this from a clean environment — no WAV file or checkout is needed:
+
+```console
+$ uvx g191-filter freqresp irs8khz --fs 8000 --f0 500 --ff 1500 --fstep 500
+# filter=irs8khz fs=8000 f0=500.0 ff=1500.0 fstep=500.0
+# freq_hz	gain_db
+500.00	-6.747
+1000.00	-3.990
+1500.00	-0.896
+```
+
+The same API is available directly in Python; see [Quick usage](#quick-usage).
 
 ---
 
@@ -61,7 +106,7 @@ those forms need a Rust toolchain:
 
 ```bash
 # Add to a project, pinned to a release tag…
-uv add "git+https://github.com/jr2804/g191-filter.git@2026.11.3"
+uv add "git+https://github.com/jr2804/g191-filter.git@2026.11.4"
 
 # …or follow the tip of main
 uv add "git+https://github.com/jr2804/g191-filter.git"
@@ -96,7 +141,7 @@ uvx --from git+https://github.com/jr2804/g191-filter.git g191-filter filter \
   irs8khz speech.wav --output-file speech_irs.wav
 
 # Pin to a release tag so the wheel version matches the source you cloned:
-uvx --from "git+https://github.com/jr2804/g191-filter.git@2026.11.3" g191-filter filter \
+uvx --from "git+https://github.com/jr2804/g191-filter.git@2026.11.4" g191-filter filter \
   irs8khz speech.wav --output-file speech_irs.wav
 
 # Or inside a project environment with uv run:
@@ -157,6 +202,11 @@ Detailed frequency response curves, coefficient specifications, and parameter re
   `iir_casc_lp_*`); per-filter measured attenuation is in the
   [specifications](https://jr2804.github.io/g191-filter/reference/filters/#specifications).
 - `g191-filter filter` overwrites the input WAV unless `--output-file` is given.
+- Fidelity is bounded by the exact ITU-T G.191 specification revision. The
+  48 kHz low-pass edge attenuations quoted here are measurements from this
+  repository (see
+  [specifications](https://jr2804.github.io/g191-filter/reference/filters/#specifications)),
+  not idealized or rounded values.
 
 ---
 

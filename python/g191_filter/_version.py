@@ -7,4 +7,4 @@ editable installs (`maturin develop`), where importlib.metadata has no
 dist-info to read.
 """
 
-__version__ = "2026.11.4"
+__version__ = "2026.12.1"
